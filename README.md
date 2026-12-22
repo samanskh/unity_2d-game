@@ -2,6 +2,10 @@
 
 A 2D arcade space shooter built with Unity and C#. Shoot the opening asteroid to start spawning enemies, collect power-ups, and try to beat your score before running out of lives.
 
+## Gameplay
+
+[Watch the gameplay demo]([VIDEO_URL](https://github.com/user-attachments/assets/f55bc347-b463-4133-afc2-ada8eaaa3dbe))
+
 ## Run in Unity
 
 The project was saved with Unity `6000.0.32f1`. To build a player for distribution, open a copy of the project in Unity 6.0 LTS `6000.0.58f2` or later within the same release line. That patch includes Unity's [player security fix](https://unity.com/security/sept-2025-01).
