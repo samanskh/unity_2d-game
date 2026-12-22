@@ -1,64 +1,57 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
     [SerializeField]
     private float _speed = 4f;
+
     private Player _player;
     private Animator _anim;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private bool _isDying;
+
     void Start()
     {
-        _player = GameObject.Find("Player").GetComponent<Player>();
-        if(_player == null )
-        {
-            Debug.LogError("the player is null.");
-        }
+        _player = FindAnyObjectByType<Player>();
         _anim = GetComponent<Animator>();
-        if(_anim == null )
-        {
-            Debug.LogError("the animator is null.");
-        }
     }
 
-    // Update is called once per frame
     void Update()
     {
+        if (_isDying)
+            return;
+
         transform.Translate(Vector3.down * _speed * Time.deltaTime);
-        if(transform.position.y < -5f)
+        if (transform.position.y < -5f)
         {
-            transform.position = new Vector3(Random.Range(-8f,8f),7,0);
+            transform.position = new Vector3(Random.Range(-8f, 8f), 7, 0);
         }
     }
-    private void OnTriggerEnter2D(Collider2D other) //other is who collided with this
+
+    private void OnTriggerEnter2D(Collider2D other)
     {
-        // Debug.Log("hit:" + other.transform.name);
+        if (_isDying)
+            return;
 
-        if(other.tag == "Player") // if player: damage player and destory us(enemy)
+        if (other.CompareTag("Player") && other.TryGetComponent<Player>(out var player))
         {
-            //other.transform.GetComponent<Player>().Damage();  //script comunication => dar<> har componenti bekhai dastresi dashte bashi mishe mesl mesh render tanha chizi ke adi dast resi dari transforme
-            Player player = other.transform.GetComponent<Player>();   //type player is name of the component it could be like mesh renderer
-            if(player != null)  //did this if for mohkam kari ke age masalan tik script roshan nabud error nade
-            {
-                player.Damage();
-            }
-            _anim.SetTrigger("OnEnemyDeath");
-            _speed = 0;
-            Destroy(this.gameObject, 2.8f); //destroy after 2.8 seconds to let the animation play
+            StartDeath();
+            player.Damage();
         }
-
-        if (other.tag == "Laser")  //if laser: destroy laser and enemy
+        else if (other.CompareTag("Laser"))
         {
+            StartDeath();
             Destroy(other.gameObject);
-            //Player player = GameObject.Find("Player").GetComponent<Player>();  nemishe hardafe find kone ke pas hamun aval ye object barash taEn mikonim
             if (_player != null)
             {
                 _player.AddScore();
             }
-            _anim.SetTrigger("OnEnemyDeath");
-            _speed = 0; //to avoid double damage because it destroys after 2.8 s
-            Destroy(this.gameObject , 2.8f);
         }
+    }
+
+    private void StartDeath()
+    {
+        _isDying = true;
+        _anim.SetTrigger("OnEnemyDeath");
+        Destroy(gameObject, 2.8f);
     }
 }

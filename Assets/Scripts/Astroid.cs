@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Astroid : MonoBehaviour
@@ -9,28 +8,33 @@ public class Astroid : MonoBehaviour
     private GameObject _explosionPrefab;
     [SerializeField]
     private SpawnManager _spawnManager;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private bool _hasExploded;
+
     void Start()
     {
-        _spawnManager = GameObject.Find("Spawn_Manager").GetComponent<SpawnManager>();
+        if (_spawnManager == null)
+        {
+            _spawnManager = FindAnyObjectByType<SpawnManager>();
+        }
     }
 
-    // Update is called once per frame
     void Update()
-    {                   //   (0,0,1)
+    {
         transform.Rotate(Vector3.forward * _rotateSpeed * Time.deltaTime);
     }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.tag == "Laser")
-        {
-            Instantiate(_explosionPrefab, transform.position , Quaternion.identity);
-            Destroy(other.gameObject);
-            _spawnManager.StartSpawning();
-            Destroy(this.gameObject);
-        }
-    } 
-    
+        if (_hasExploded || !other.CompareTag("Laser"))
+            return;
 
-    
+        _hasExploded = true;
+        Instantiate(_explosionPrefab, transform.position, Quaternion.identity);
+        Destroy(other.gameObject);
+        if (_spawnManager != null)
+        {
+            _spawnManager.StartSpawning();
+        }
+        Destroy(gameObject);
+    }
 }

@@ -4,22 +4,16 @@ using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
     [SerializeField]
-    private bool _isGameOver = false;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    private bool _isGameOver;
 
-    // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.R) && _isGameOver)
+        if (_isGameOver && Input.GetKeyDown(KeyCode.R))
         {
-            //SceneManager.LoadScene("SampleScene");
-            SceneManager.LoadScene(1);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
     }
+
     public void GameOver()
     {
         _isGameOver = true;

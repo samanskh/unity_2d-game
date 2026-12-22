@@ -1,7 +1,4 @@
 using System.Collections;
-using System.Runtime.CompilerServices;
-using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,6 +22,7 @@ public class UIManager : MonoBehaviour
     {
         _scoreText.text = "Score: " + 0.ToString();
         _gameOverText.gameObject.SetActive(false);
+        _restartText.gameObject.SetActive(false);
         _gameManager = GameObject.Find("Game_Manager").GetComponent<GameManager>();
         if(_gameManager == null )
         {
@@ -35,7 +33,7 @@ public class UIManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+
     }
     public void UpdateScore(int  score)
     {
