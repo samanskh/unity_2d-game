@@ -1,6 +1,3 @@
-using System;
-using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Player : MonoBehaviour
@@ -20,14 +17,16 @@ public class Player : MonoBehaviour
     private int _lives = 3;
     private SpawnManager _spawnManager;
 
-    private bool _isTripleShotActive = false;
+    private const float PowerupDuration = 5f;
+    private float _tripleShotUntil;
+    private float _speedBoostUntil;
     private bool _isShieldsActive = false;
-    
+
     [SerializeField]
     private GameObject _shieldsVisualizer;
     [SerializeField]
     private GameObject _rightEngine, _leftEngine;
-    
+
     [SerializeField]
     private int _score;
     private UIManager _uiManager;
@@ -61,9 +60,9 @@ public class Player : MonoBehaviour
     void FireLaser()
     {
         _canFire = Time.time + _fireRate;
-        // Debug.Log("Space key pressed");  
+        // Debug.Log("Space key pressed");
         //Instantiate(bullet, transform.position, Quaternion.identity);
-        if (_isTripleShotActive)
+        if (Time.time < _tripleShotUntil)
         {
             Instantiate(_tripleShotPrefab,transform.position + new Vector3(-0.4f,0,0),Quaternion.identity);
         }
@@ -71,7 +70,7 @@ public class Player : MonoBehaviour
         {
             Instantiate(bullet, new Vector3(transform.position.x, transform.position.y + 1.05f, 0), Quaternion.identity);   //or transform.position + new Vector3(0,0.8f,0);
         }
-        
+
     }
 
     void calculateMethod()
@@ -82,7 +81,8 @@ public class Player : MonoBehaviour
         // transform.Translate(Vector3.up * verticalInput * _speed * Time.deltaTime);
         Vector3 direction =  new Vector3(horizontalInput,verticalInput,0);
 
-        transform.Translate(direction * _speed * Time.deltaTime);
+        float currentSpeed = Time.time < _speedBoostUntil ? _speed * _speedMultiplier : _speed;
+        transform.Translate(direction * currentSpeed * Time.deltaTime);
 
         // if(transform.position.y >= 0)
         // {
@@ -105,6 +105,9 @@ public class Player : MonoBehaviour
     }
     public void Damage() //public to have access in like enemy
     {
+        if (_lives <= 0)
+            return;
+
         if (_isShieldsActive)
         {
             _isShieldsActive = false;
@@ -122,7 +125,7 @@ public class Player : MonoBehaviour
             _rightEngine.SetActive(true);
         }
         _uiManager.UpdateLives(_lives);
-        
+
         if(_lives == 0)
         {
             //comunicate with spawn manager
@@ -133,24 +136,14 @@ public class Player : MonoBehaviour
 
     public void TripleShotActive()
     {
-        _isTripleShotActive = true;
-        StartCoroutine(TripleShotPowerDownRoutine());
+        _tripleShotUntil = Time.time + PowerupDuration;
     }
-    IEnumerator TripleShotPowerDownRoutine()  //kolan baraye sabr kardan intori bayad bezanim hata yebar sabr kardan
-    {
-        yield return new WaitForSeconds(5f);
-        _isTripleShotActive = false;
-    }
+
     public void SpeedBoostActive()
     {
-        _speed *= _speedMultiplier;
-        StartCoroutine(SpeedBoostPowerDownRoutine());
+        _speedBoostUntil = Time.time + PowerupDuration;
     }
-    IEnumerator SpeedBoostPowerDownRoutine()
-    {
-        yield return new WaitForSeconds(5f);
-        _speed /= _speedMultiplier;
-    }
+
     public void ShieldsActive()
     {
         _isShieldsActive = true;
@@ -158,6 +151,9 @@ public class Player : MonoBehaviour
     }
     public void AddScore()
     {
+        if (_lives <= 0)
+            return;
+
         _score += 10;
         _uiManager.UpdateScore(_score);
     }
