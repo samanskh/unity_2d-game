@@ -2,9 +2,9 @@
 
 A 2D arcade space shooter built with Unity and C#. Shoot the opening asteroid to start spawning enemies, collect power-ups, and try to beat your score before running out of lives.
 
-## Gameplay
+## Gameplay demo
 
-[Watch the gameplay demo]([VIDEO_URL](https://github.com/user-attachments/assets/f55bc347-b463-4133-afc2-ada8eaaa3dbe))
+[Watch the Galaxy Shooter gameplay demo](https://github.com/user-attachments/assets/f55bc347-b463-4133-afc2-ada8eaaa3dbe)
 
 ## Run in Unity
 
